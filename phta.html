@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phiếu học tập tìm ý – Phiên bản A</title>
+<style>
+:root{
+  --navy:#0F3D6E;
+  --blue:#1D63B8;
+  --blue-soft:#EBF3FC;
+  --blue-line:#93BBE8;
+  --ink:#1E293B;
+  --muted:#54657A;
+  --line:#CBD8E6;
+  --bg:#EEF4FA;
+  --soft:#F4F8FC;
+
+  /* Luận điểm: ĐỎ (khung + nhãn + chữ nhập) */
+  --claim-fg:#B91C1C;
+  --claim-bg:#FEF2F2;
+  --claim-border:#DC2626;
+  --claim-field-bg:#FFF7F7;
+
+  /* Lí lẽ và bằng chứng: XANH (khung + nhãn + chữ nhập) */
+  --ev-fg:#0F766E;
+  --ev-bg:#ECFDF5;
+  --ev-border:#0D9488;
+  --ev-field-bg:#F4FBF9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;line-height:1.58}
+.page{max-width:1280px;margin:24px auto;padding:0 18px 48px}
+header,.task,.quad-card,.center-topic,.footer-note{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 4px 18px rgba(15,61,110,.06);
+}
+.toolbar{
+  position:sticky;
+  top:10px;
+  z-index:30;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+  margin-bottom:16px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 6px 20px rgba(15,61,110,.08);
+}
+.toolbar-status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  color:var(--muted);
+  font-weight:600;
+}
+.status-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:#0D9488;display:inline-block;
+}
+.toolbar-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+header{
+  padding:24px 28px;
+  margin-bottom:16px;
+  border-top:6px solid var(--navy);
+  background:linear-gradient(180deg,#F7FBFF 0%,#FFFFFF 65%);
+}
+h1{font-size:25px;line-height:1.35;text-align:center;margin:0 0 8px;color:var(--navy)}
+.subtitle{text-align:center;font-weight:700;color:var(--blue);margin-bottom:20px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.meta label{font-weight:600;color:var(--navy)}
+.meta input{
+  width:100%;border:0;border-bottom:1.5px solid #9CB6D4;
+  padding:8px 4px;font:inherit;color:var(--ink);background:transparent;outline:none;
+}
+.meta input:focus{border-bottom-color:var(--blue)}
+.task{padding:18px 22px;margin-bottom:18px;border-left:5px solid var(--blue)}
+h2{font-size:19px;color:var(--navy);margin:0 0 10px}
+h3{font-size:15.5px;color:#17497A;margin:14px 0 6px}
+.task h2{margin-bottom:6px}
+
+/* Bố cục 4 ô vuông với ô đề bài ở giữa */
+.quad-board{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;
+  margin-bottom:18px;
+}
+.quad-card{
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.quad-card h2{
+  padding-bottom:10px;
+  border-bottom:2px solid var(--blue-soft);
+}
+.center-topic{
+  grid-column:1 / -1;
+  padding:18px 24px;
+  border:2px solid var(--navy);
+  border-left:8px solid var(--navy);
+  background:linear-gradient(180deg,#F3F8FF 0%,#FFFFFF 100%);
+  text-align:center;
+}
+@media(min-width:960px){
+  .quad-board{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:
+      "q1 q2"
+      "center center"
+      "q3 q4";
+  }
+  .quad-1{grid-area:q1}
+  .quad-2{grid-area:q2}
+  .quad-3{grid-area:q3}
+  .quad-4{grid-area:q4}
+  .center-topic{
+    grid-area:center;
+    max-width:680px;
+    width:100%;
+    justify-self:center;
+    margin:2px 0;
+    box-shadow:0 8px 24px rgba(15,61,110,.12);
+  }
+}
+.center-topic-label{
+  display:inline-block;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#fff;
+  background:var(--navy);
+  padding:4px 12px;
+  border-radius:999px;
+  margin-bottom:8px;
+}
+.center-topic input{
+  width:100%;
+  border:0;
+  border-bottom:2px solid var(--blue);
+  background:transparent;
+  font:inherit;
+  font-size:16px;
+  font-weight:700;
+  color:var(--navy);
+  text-align:center;
+  padding:8px 10px;
+  outline:none;
+}
+.center-topic input::placeholder{color:#7A99BE;font-weight:500}
+.center-topic input:focus{border-bottom-color:var(--claim-border)}
+
+ol{padding-left:22px;margin:6px 0 10px}
+li{margin:4px 0}
+.hint{
+  background:var(--soft);
+  border:1px solid #D5E3F2;
+  border-left:4px solid var(--blue);
+  border-radius:10px;
+  padding:11px 14px;
+  margin:10px 0;
+  font-size:14.5px;
+}
+.hint ul{margin:6px 0 0;padding-left:20px}
+.example{
+  border:1px dashed #8EB2D9;
+  border-radius:12px;
+  padding:13px;
+  margin:11px 0;
+  background:#F9FCFF;
+  font-size:14.5px;
+}
+.example-title{font-weight:700;color:var(--navy);margin-bottom:7px}
+.sample-label{font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:4px}
+.sample-claim{
+  background:var(--claim-bg);
+  border:1.5px solid var(--claim-border);
+  border-left:5px solid var(--claim-border);
+  padding:11px 13px;
+  border-radius:8px;
+  margin:7px 0;
+  color:var(--claim-fg);
+}
+.sample-claim .sample-label{color:var(--claim-fg)}
+.sample-reason{
+  background:var(--ev-bg);
+  border:1.5px solid var(--ev-border);
+  border-left:5px solid var(--ev-border);
+  padding:11px 13px;
+  border-radius:8px;
+  margin:7px 0;
+  color:var(--ev-fg);
+}
+.sample-reason .sample-label{color:var(--ev-fg)}
+.entry-area{
+  background:var(--soft);
+  border:1px solid var(--line);
+  padding:14px;
+  border-radius:12px;
+  margin-top:auto;
+}
+.entry-area>strong{color:var(--navy)}
+.entry-area>p{margin:4px 0 10px;color:var(--muted);font-size:13.5px}
+.cluster{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fff;
+  margin:10px 0;
+}
+.field{margin:8px 0}
+.field label{display:block;font-size:12.5px;font-weight:800;margin-bottom:4px}
+.field.claim label{color:var(--claim-fg)}
+.field.evidence label{color:var(--ev-fg)}
+textarea{
+  display:block;width:100%;min-height:76px;resize:vertical;
+  border-radius:8px;padding:10px 11px;font:inherit;font-size:14px;line-height:1.52;
+  background:#fff;color:var(--ink);
+}
+.entry-area>textarea{border:1.5px solid var(--blue-line);background:#fff;color:var(--navy)}
+.field.claim textarea{
+  background:var(--claim-field-bg);
+  border:1.5px solid var(--claim-border);
+  color:var(--claim-fg);
+  font-weight:500;
+}
+.field.evidence textarea{
+  background:var(--ev-field-bg);
+  border:1.5px solid var(--ev-border);
+  color:var(--ev-fg);
+  font-weight:500;
+}
+.field.claim textarea::placeholder{color:#E07A7A;font-weight:400}
+.field.evidence textarea::placeholder{color:#4CA69E;font-weight:400}
+textarea:focus,input:focus{outline:2px solid #9EC2EA;border-color:var(--blue)}
+.field.claim textarea:focus{outline:2px solid #FCA5A5;border-color:var(--claim-border)}
+.field.evidence textarea:focus{outline:2px solid #99F6E4;border-color:var(--ev-border)}
+button{
+  border:1px solid var(--blue);
+  background:var(--blue-soft);
+  color:var(--navy);
+  padding:8px 13px;
+  border-radius:9px;
+  font-weight:700;
+  cursor:pointer;
+  font-size:13.5px;
+  transition:background .15s ease,transform .05s ease;
+}
+button:hover{background:#DCEBFA}
+button:active{transform:translateY(1px)}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-primary:hover{background:#154C86}
+.btn-danger{color:#991B1B;border-color:#FCA5A5;background:#FEF2F2}
+.btn-danger:hover{background:#FEE2E2}
+.add-btn{display:inline-flex;align-items:center;gap:7px;margin-top:6px}
+.remove-btn{font-size:12px;padding:5px 9px;color:#991B1B;border-color:#FCA5A5;background:#FEF2F2}
+.remove-btn:hover{background:#FEE2E2}
+.cluster-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--navy);font-weight:700;font-size:13px}
+.small-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.footer-note{font-size:13px;color:#41556B;padding:15px 18px;border-left:4px solid var(--navy)}
+@media(max-width:959px){
+  .quad-board{grid-template-columns:1fr}
+  .center-topic{order:0}
+}
+@media(max-width:650px){
+  .page{margin:12px auto;padding:0 10px 25px}
+  header,.quad-card,.center-topic{padding:18px}
+  .meta{grid-template-columns:1fr}
+  h1{font-size:21px}
+}
+@media print{
+  body{background:#fff} .embed-banner{display:none!important}.page{max-width:none;margin:0;padding:0}
+  .toolbar,header,.task,.quad-card,.center-topic,.footer-note{box-shadow:none;break-inside:avoid}
+  .toolbar,button{display:none!important}
+  .quad-board{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-areas:"q1 q2" "center center" "q3 q4"!important;
+    gap:12px;
+  }
+  textarea{min-height:65px}
+}
+
+.embed-banner{
+  display:none;
+  background:#EFF6FF;
+  border:1px solid #BFDBFE;
+  border-left:4px solid var(--blue);
+  color:#1E3A8A;
+  padding:10px 14px;
+  border-radius:12px;
+  margin-bottom:14px;
+  font-size:13.5px;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.embed-banner.show{display:flex}
+.embed-banner a{
+  color:#fff;
+  background:var(--navy);
+  text-decoration:none;
+  padding:6px 12px;
+  border-radius:8px;
+  font-weight:700;
+  font-size:13px;
+  white-space:nowrap;
+}
+.btn-submit{background:#0F766E;border-color:#0F766E;color:#fff}
+.btn-submit:hover{background:#0D9488}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+</style>
+</head>
+<body>
+<main class="page">
+<div class="embed-banner" id="embed-banner" role="note">
+  <span>Đang xem trong khung nhúng. Nếu cần in PDF đầy đủ trang, hãy mở phiếu ở thẻ mới.</span>
+  <a id="open-full-link" href="#" target="_blank" rel="noopener">Mở thẻ mới</a>
+</div>
+<div class="toolbar" role="region" aria-label="Thanh thao tác phiếu học tập">
+  <div class="toolbar-status">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="save-status">Tự động lưu trên trình duyệt</span>
+  </div>
+  <div class="toolbar-actions">
+    <button type="button" onclick="saveDraftManual()">Lưu nháp</button>
+    <button type="button" class="btn-submit" id="btn-submit-gv" onclick="submitToGoogleSheet(true)">Nộp bài về GV</button>
+    <button type="button" class="btn-primary" onclick="printWorksheet()">In / Lưu PDF</button>
+    <button type="button" class="btn-danger" onclick="clearAllFields()">Xóa bài làm</button>
+  </div>
+</div>
+
+<header>
+  <h1>PHIẾU HỌC TẬP TÌM Ý</h1>
+  <div class="subtitle">VIẾT BÀI VĂN NGHỊ LUẬN VỀ MỘT VẤN ĐỀ LIÊN QUAN ĐẾN TUỔI TRẺ (NHỮNG HOÀI BÃO, ƯỚC MƠ)</div>
+  <div class="meta">
+    <label>Họ và tên: <input id="meta-name" type="text" aria-label="Họ và tên"></label>
+    <label>Lớp: <input id="meta-class" type="text" aria-label="Lớp"></label>
+  </div>
+</header>
+
+<section class="task">
+  <h2>NHIỆM VỤ</h2>
+  Em hãy lần lượt thực hiện các nhiệm vụ trong 4 ô dưới đây để tìm ý cho đề bài đã chọn. Với mỗi ý tìm được, hãy điền luận điểm, lí lẽ và bằng chứng vào các vùng có màu tương ứng. Có thể bổ sung các luận điểm khác nếu cần thiết.
+</section>
+
+<section class="quad-board" aria-label="Sơ đồ 4 ô tìm ý và đề bài trung tâm">
+  <section class="quad-card quad-1">
+    <h2>1. NHẬN DIỆN VẤN ĐỀ</h2>
+    <h3>Câu hỏi gợi ý</h3>
+    <ol>
+      <li>Đề bài yêu cầu bàn luận về vấn đề nào?</li>
+      <li>Những từ ngữ, hình ảnh hoặc khái niệm nào cần được giải thích? (Làm rõ nghĩa đen, nghĩa bóng hoặc ý nghĩa biểu tượng nếu có.)</li>
+      <li>Từ việc giải thích, có thể khái quát vấn đề nghị luận và xác định phạm vi bàn luận như thế nào?</li>
+    </ol>
+    <div class="hint"><strong>Gợi ý diễn đạt:</strong> Có thể hiểu ... là ...; Nhận định trên khẳng định/nhấn mạnh rằng ...; Qua đó, vấn đề được đặt ra là ...</div>
+    <div class="example">
+      <div class="example-title">Ví dụ minh họa – Chủ đề những hoài bão, ước mơ</div>
+      Ước mơ là những mong muốn, khát vọng tốt đẹp mà con người hướng tới trong tương lai.
+    </div>
+    <div class="entry-area">
+      <strong>CÁCH HIỂU VÀ XÁC ĐỊNH VẤN ĐỀ</strong>
+      <p>Giải thích từ ngữ, hình ảnh, nhận định quan trọng trong đề (nếu có), sau đó khái quát vấn đề nghị luận và phạm vi cần bàn luận.</p>
+      <textarea id="section-1" placeholder="Nhập nội dung tại đây..."></textarea>
+    </div>
+  </section>
+
+  <section class="quad-card quad-2">
+    <h2>2. KHÁM PHÁ VẤN ĐỀ</h2>
+    <h3>Câu hỏi gợi ý</h3>
+    <ol>
+      <li>Vấn đề nghị luận có những vai trò, ý nghĩa thế nào? (Trong những phương diện đó, đâu là những khía cạnh quan trọng nhất cần tập trung bàn luận?)</li>
+      <li>Vì sao những khía cạnh ấy có ý nghĩa hoặc đáng quan tâm?</li>
+      <li>Có thể sử dụng những sự việc, nhân vật, hiện tượng, số liệu hoặc trải nghiệm thực tế nào để làm sáng tỏ từng luận điểm?</li>
+    </ol>
+    <div class="hint"><strong>Gợi ý diễn đạt</strong><ul>
+      <li>Một trong những vai trò quan trọng của ... là ...</li>
+      <li>... có ý nghĩa bởi ...</li>
+      <li>Điều này thể hiện ở ...</li>
+      <li>Có thể thấy điều đó qua ...</li>
+    </ul></div>
+    <div class="example">
+      <div class="example-title">Ví dụ minh họa – Chủ đề những hoài bão, ước mơ</div>
+      <div class="sample-claim"><div class="sample-label">LUẬN ĐIỂM</div>Ước mơ giữ vai trò quan trọng trong hành trình trưởng thành và khẳng định giá trị của người trẻ.</div>
+      <div class="sample-reason"><div class="sample-label">LÍ LẼ VÀ BẰNG CHỨNG</div>Ước mơ giúp người trẻ xác định mục tiêu, định hướng tương lai; khơi dậy động lực vượt qua khó khăn, thử thách; đồng thời thôi thúc mỗi người không ngừng học hỏi, hoàn thiện bản thân để hiện thực hóa khát vọng.<br><br><strong>Bằng chứng:</strong> Khánh Vy, từ một nữ sinh nổi tiếng với khả năng ngoại ngữ, đã nỗ lực học tập, giành học bổng Chính phủ Anh và trở thành MC Đường lên đỉnh Olympia. Hành trình ấy cho thấy ước mơ có thể trở thành động lực để người trẻ học hỏi, vượt qua giới hạn và khẳng định bản thân.</div>
+    </div>
+    <div class="entry-area">
+      <strong>PHÁT TRIỂN CÁC LUẬN ĐIỂM</strong>
+      <p>Mỗi luận điểm cần có lí lẽ và bằng chứng đi kèm để giải thích, làm sáng tỏ ý kiến.</p>
+      <div id="claims-2"></div>
+      <button class="add-btn" type="button" onclick="addCluster(2)">＋ Thêm luận điểm</button>
+    </div>
+  </section>
+
+  <div class="center-topic">
+    <div class="center-topic-label">Đề bài đã chọn</div>
+    <input id="meta-topic" type="text" aria-label="Đề bài đã chọn" placeholder="Điền đề bài nghị luận tại đây...">
+  </div>
+
+  <section class="quad-card quad-3">
+    <h2>3. MỞ RỘNG, ĐÁNH GIÁ</h2>
+    <h3>Câu hỏi gợi ý</h3>
+    <ol>
+      <li>Có quan niệm, cách hiểu hoặc hành động nào liên quan đến vấn đề cần được điều chỉnh, phê phán không?</li>
+      <li>Có ý kiến trái chiều nào cần được trao đổi, phản biện không? (Em đồng tình hay không đồng tình? Vì sao?)</li>
+      <li>Cần nhìn nhận vấn đề như thế nào để có đánh giá khách quan, toàn diện hơn?</li>
+    </ol>
+    <div class="hint"><strong>Gợi ý diễn đạt</strong><ul>
+      <li>Tuy nhiên, cần nhận thấy rằng ...</li>
+      <li>Không phải ... nào cũng ...</li>
+      <li>Có ý kiến cho rằng ..., nhưng ...</li>
+      <li>Cần phê phán những biểu hiện ...</li>
+      <li>Vấn đề cần được nhìn nhận một cách ...</li>
+    </ul></div>
+    <div class="example">
+      <div class="example-title">Ví dụ minh họa – Chủ đề những hoài bão, ước mơ</div>
+      <div class="sample-claim"><div class="sample-label">LUẬN ĐIỂM</div>Không phải ước mơ nào cũng có giá trị nếu thiếu tính thực tế và sự nỗ lực.</div>
+      <div class="sample-reason"><div class="sample-label">LÍ LẼ VÀ BẰNG CHỨNG</div>Khát vọng xa rời khả năng, không đi kèm kế hoạch và hành động cụ thể dễ khiến người trẻ thiếu định hướng, lãng phí thời gian và cơ hội.</div>
+    </div>
+    <div class="entry-area">
+      <strong>MỞ RỘNG VÀ ĐÁNH GIÁ VẤN ĐỀ</strong>
+      <div id="claims-3"></div>
+      <button class="add-btn" type="button" onclick="addCluster(3)">＋ Thêm luận điểm</button>
+      <p class="small-note">Có thể bổ sung các ý đánh giá khác nếu cần thiết.</p>
+    </div>
+  </section>
+
+  <section class="quad-card quad-4">
+    <h2>4. LIÊN HỆ, ĐỊNH HƯỚNG</h2>
+    <h3>Câu hỏi gợi ý</h3>
+    <ol>
+      <li>Từ vấn đề nghị luận, người trẻ cần có nhận thức và thái độ như thế nào?</li>
+      <li>Người trẻ nên thực hiện những hành động cụ thể nào để thể hiện nhận thức và thái độ ấy?</li>
+      <li>Có thể bắt đầu từ những việc làm gần gũi nào trong học tập, gia đình và đời sống hằng ngày?</li>
+    </ol>
+    <div class="hint"><strong>Gợi ý diễn đạt</strong><ul>
+      <li>Từ đó, mỗi người cần ...</li>
+      <li>Người trẻ cần ý thức rằng ...</li>
+      <li>Điều quan trọng là phải ...</li>
+      <li>Mỗi chúng ta có thể bắt đầu bằng ...</li>
+    </ul></div>
+    <div class="example">
+      <div class="example-title">Ví dụ minh họa – Chủ đề những hoài bão, ước mơ</div>
+      Người trẻ cần nuôi dưỡng ước mơ chính đáng, xác định mục tiêu phù hợp và kiên trì hành động để biến ước mơ thành hiện thực.
+    </div>
+    <div class="entry-area">
+      <strong>NHẬN THỨC, THÁI ĐỘ VÀ HÀNH ĐỘNG</strong>
+      <div class="cluster">
+        <div class="field claim"><label>LUẬN ĐIỂM</label><textarea id="section-4-claim" placeholder="Nhập định hướng nhận thức, thái độ và hành động..."></textarea></div>
+        <div class="field evidence"><label>LÍ LẼ VÀ BẰNG CHỨNG</label><textarea id="section-4-evidence" placeholder="Giải thích định hướng và nêu những việc làm cụ thể có thể thực hiện..."></textarea></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<div class="footer-note"><strong>Lưu ý:</strong> Các ví dụ về chủ đề ước mơ chỉ có tác dụng minh họa cách hình thành và phát triển ý. Khi làm bài, học sinh cần lựa chọn luận điểm, lí lẽ và bằng chứng phù hợp với đề bài đã chọn; không nhất thiết phải sử dụng đủ tất cả các khía cạnh gợi ý.</div>
+</main>
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKbeyRT8K_IBOJsfRgAsEfsfTsVWzes_chAno9xSOrKRhmpF08KVI9mnB2mJ4yW089/exec';
+const STORAGE_KEY = 'pht_tim_y_ban_a_v4_state';
+const counters = {2:0, 3:0};
+
+function collectData(){
+  const getClusters = (sec) => [...document.querySelectorAll(`#claims-${sec} .cluster`)].map((c, idx) => {
+    const areas = c.querySelectorAll('textarea');
+    return {
+      index: idx + 1,
+      claim: areas[0] ? areas[0].value : '',
+      evidence: areas[1] ? areas[1].value : ''
+    };
+  });
+  return {
+    name: document.getElementById('meta-name').value,
+    className: document.getElementById('meta-class').value,
+    topic: document.getElementById('meta-topic').value,
+    section1: document.getElementById('section-1').value,
+    claims2: getClusters(2),
+    claims3: getClusters(3),
+    section4Claim: document.getElementById('section-4-claim').value,
+    section4Evidence: document.getElementById('section-4-evidence').value
+  };
+}
+
+function setStatus(msg){
+  const el = document.getElementById('save-status');
+  if (el) el.textContent = msg;
+}
+
+function saveDraft(manual = false){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData()));
+    const time = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    setStatus(manual ? `Đã lưu nháp lúc ${time}` : `Tự động lưu lúc ${time}`);
+  } catch (e) {
+    setStatus('Không lưu được nháp trên trình duyệt này');
+  }
+}
+
+function saveDraftManual(){
+  saveDraft(true);
+}
+
+function notifyParentHeight(){
+  if (window.parent && window.parent !== window) {
+    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    window.parent.postMessage({ type: 'PHT_RESIZE', height: h }, '*');
+  }
+}
+
+async function submitToGoogleSheet(showAlert = true){
+  const payload = collectData();
+  if (!payload.name.trim()) {
+    if (showAlert) {
+      alert('Vui lòng nhập Họ và tên trước khi nộp bài.');
+      document.getElementById('meta-name').focus();
+    }
+    return false;
+  }
+  saveDraft(true);
+
+  const btn = document.getElementById('btn-submit-gv');
+  if (btn) btn.disabled = true;
+  setStatus('Đang gửi bài về Google Sheets...');
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const time = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+    setStatus(`Đã nộp bài về Google Sheets lúc ${time}`);
+    if (showAlert) {
+      alert('Đã nộp bài thành công về Google Sheets của giáo viên!');
+    }
+    return true;
+  } catch (e) {
+    setStatus('Lỗi gửi bài, vui lòng thử lại');
+    if (showAlert) {
+      alert('Không gửi được lúc này. Em hãy kiểm tra kết nối mạng và thử lại.');
+    }
+    return false;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function printWorksheet(){
+  await submitToGoogleSheet(false);
+  const inIframe = window.self !== window.top;
+  try {
+    window.print();
+  } catch (e) {
+    if (inIframe) {
+      window.open(window.location.href, '_blank', 'noopener');
+    }
+  }
+  if (inIframe) {
+    setStatus('Đã lưu về Sheets GV. Nếu hộp thoại in bị chặn, hãy bấm "Mở thẻ mới" phía trên.');
+  }
+}
+
+
+function addCluster(section, preset = null){
+  counters[section]++;
+  const n = counters[section];
+  const wrap = document.createElement('div');
+  wrap.className = 'cluster';
+  wrap.innerHTML = `
+    <div class="cluster-head">
+      <span>LUẬN ĐIỂM ${n}</span>
+      <button type="button" class="remove-btn" aria-label="Xóa luận điểm ${n}">Xóa cụm này</button>
+    </div>
+    <div class="field claim">
+      <label>LUẬN ĐIỂM</label>
+      <textarea placeholder="Nhập luận điểm..."></textarea>
+    </div>
+    <div class="field evidence">
+      <label>LÍ LẼ VÀ BẰNG CHỨNG</label>
+      <textarea placeholder="Nhập lí lẽ giải thích và bằng chứng minh họa..."></textarea>
+    </div>`;
+  const areas = wrap.querySelectorAll('textarea');
+  if (preset){
+    if (areas[0]) areas[0].value = preset.claim || '';
+    if (areas[1]) areas[1].value = preset.evidence || '';
+  }
+  areas.forEach(ta => ta.addEventListener('input', () => saveDraft(false)));
+  wrap.querySelector('.remove-btn').addEventListener('click', () => {
+    wrap.remove();
+    renumber(section);
+    saveDraft(false);
+  });
+  document.getElementById('claims-' + section).appendChild(wrap);
+  renumber(section);
+}
+
+function renumber(section){
+  const clusters = [...document.querySelectorAll('#claims-' + section + ' .cluster')];
+  clusters.forEach((c, i) => {
+    const label = 'LUẬN ĐIỂM ' + (i + 1);
+    const span = c.querySelector('.cluster-head span');
+    if (span) span.textContent = label;
+    const btn = c.querySelector('.remove-btn');
+    if (btn) btn.setAttribute('aria-label', 'Xóa ' + label.toLowerCase());
+  });
+  counters[section] = clusters.length;
+}
+
+function clearAllFields(){
+  if (!confirm('Xóa toàn bộ nội dung đã nhập trong phiếu (bao gồm cả bản nháp đã lưu)?')) return;
+  document.getElementById('meta-name').value = '';
+  document.getElementById('meta-class').value = '';
+  document.getElementById('meta-topic').value = '';
+  document.getElementById('section-1').value = '';
+  document.getElementById('section-4-claim').value = '';
+  document.getElementById('section-4-evidence').value = '';
+  document.getElementById('claims-2').innerHTML = '';
+  document.getElementById('claims-3').innerHTML = '';
+  counters[2] = 0;
+  counters[3] = 0;
+  addCluster(2);
+  addCluster(3);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  setStatus('Đã xóa toàn bộ bài làm');
+}
+
+function loadDraft(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw){
+      addCluster(2);
+      addCluster(3);
+      return;
+    }
+    const d = JSON.parse(raw);
+    document.getElementById('meta-name').value = d.name || '';
+    document.getElementById('meta-class').value = d.className || '';
+    document.getElementById('meta-topic').value = d.topic || '';
+    document.getElementById('section-1').value = d.section1 || '';
+    document.getElementById('section-4-claim').value = d.section4Claim || '';
+    document.getElementById('section-4-evidence').value = d.section4Evidence || '';
+
+    const c2 = Array.isArray(d.claims2) && d.claims2.length ? d.claims2 : [null];
+    const c3 = Array.isArray(d.claims3) && d.claims3.length ? d.claims3 : [null];
+    c2.forEach(item => addCluster(2, item));
+    c3.forEach(item => addCluster(3, item));
+    setStatus('Đã khôi phục bản nháp đã lưu');
+  } catch (e){
+    addCluster(2);
+    addCluster(3);
+  }
+}
+
+['meta-name','meta-class','meta-topic','section-1','section-4-claim','section-4-evidence'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => { saveDraft(false); notifyParentHeight(); });
+});
+
+if (window.self !== window.top) {
+  const banner = document.getElementById('embed-banner');
+  const link = document.getElementById('open-full-link');
+  if (banner) banner.classList.add('show');
+  if (link) link.href = window.location.href;
+}
+
+loadDraft();
+window.addEventListener('load', notifyParentHeight);
+</script>
+</body>
+</html>
